@@ -280,3 +280,4 @@ html.vl-open,html.vl-open body{overflow:hidden}
 .gy-result{font-weight:700;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.gy-result:empty{display:none}.gy-result.good{color:var(--green);background:#e3efe6;padding:12px 14px;border-radius:10px;animation:pop .4s var(--ease)}.gy-result.bad{color:var(--red)}
 @media(max-width:780px){.gy-slide{grid-template-columns:1fr;gap:16px}.gy-stage{padding:16px;min-height:0}.gy-text li{font-size:15.5px}.gy-list{grid-template-columns:1fr}.gy-row{grid-template-columns:1fr;gap:6px}.gy-row.ord{grid-template-columns:36px 1fr}.gy-drop.pin{min-width:90px;min-height:40px}.gy-drop.pin .gy-chip{padding:6px 10px;font-size:13px;min-height:34px}}
 @media(max-width:780px){.hub-art,.hub-book{display:none}}
+.hero:has(.scene>p) .drag-hint,.view:has(.scene>p) .drag-hint{display:none}
