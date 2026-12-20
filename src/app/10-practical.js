@@ -68,7 +68,7 @@ function experiment(i){
   if(i===4){let m=state.mass=val('mass'),s=state.rate=val('rate'),power=18*m+20*s;evidence=[m,s,s];read(m+' kg   ·   '+power+' W   ·   '+(power<=180?'≤':'>')+' 180 W',L('Teaching model · 18 × kg + 20 × speed level.','मॉडल · 18 × किलो + 20 × गति स्तर।'));chart([[1,2,3,4,5,6,7,8].map(v=>18*m+20*v),[180,180,180,180,180,180,180,180]],280,(s-1)/7)}
   if(i===5){let t=state.time=val('time'),v=Array.from({length:21},(_,j)=>j<goal?2+(j%3)*.3:5+(j%2)*.4),heat=v.map((_,j)=>34+Math.max(0,j-goal-3)*2);evidence=[goal,t,+ran];read(t+' s   ·   '+v[t].toFixed(1)+' mm/s   ·   '+heat[t]+' °C',L('Rust = vibration · Green = temperature.','लाल = कंपन · हरा = तापमान।'));chart([v,heat.map(y=>(y-34)/4+1)],7,t/20)}
  }
- qsa('[data-step]').forEach(b=>b.onclick=()=>{last=+b.dataset.step;state.mode=last;if(val('spread')>=70)visited|=1<<last;qsa('[data-step]').forEach(x=>x.classList.toggle('pick',x===b));sfx.play('toggle');update()})
+ qsa('[data-step]').forEach(b=>b.onclick=()=>{last=+b.dataset.step;state.mode=last;visited|=1<<last;qsa('[data-step]').forEach(x=>x.classList.toggle('pick',x===b));sfx.play('toggle');update()})
  bindQuiz(answers)
  qsa('input[type=range]').forEach(a=>a.oninput=()=>{if(i===5)clearInterval(tid);if(i!==1)update()})
  if(i===2)$('trial').onclick=()=>{
@@ -90,10 +90,10 @@ function experiment(i){
   function draw(){
    if(!source)return
    ctx.drawImage(source,0,0);$('filterout').textContent=filter.value
-   const best=Math.max(0,...detected.map(d=>100*d.categories[0].score)),visible=detected.filter(d=>100*d.categories[0].score>=+filter.value)
+   const best=Math.max(0,...detected.map(d=>100*d.categories[0].score)),visible=detected.filter(d=>Math.round(100*d.categories[0].score)>+filter.value)
    for(let d of visible){let {originX:x,originY:y,width:w,height:h}=d.boundingBox,c=d.categories[0];ctx.lineWidth=4;ctx.strokeStyle='#ffcb52';ctx.strokeRect(x,y,w,h);ctx.font='bold 17px sans-serif';let label=c.categoryName+' '+Math.round(c.score*100)+'%';ctx.fillStyle='#ffcb52';ctx.fillRect(x,y,ctx.measureText(label).width+14,26);ctx.fillStyle='#142923';ctx.fillText(label,x+6,y+19)}
    evidence=[detected.length,Math.ceil(best),+(detected.length>0&&!visible.length)]
-   read(detected.length?L('Visible ','दिख रहे ')+visible.length+' / '+detected.length+L('   ·   Top score ','   ·   उच्च स्कोर ')+best.toFixed(1)+'%':L('Ready for detection','पहचान के लिए तैयार'),L('Images stay on this device.','फ़ोटो इसी डिवाइस पर रहती है।'))
+   read(detected.length?L('Visible ','दिख रहे ')+visible.length+' / '+detected.length+L('   ·   Top score ','   ·   उच्च स्कोर ')+Math.round(best)+'%':L('Ready for detection','पहचान के लिए तैयार'),L('Images stay on this device.','फ़ोटो इसी डिवाइस पर रहती है।'))
   }
   function capture(img){let w=img.videoWidth||img.width,h=img.videoHeight||img.height,k=Math.min(1,760/Math.max(w,h));if(!w||!h)throw Error('empty');source=document.createElement('canvas');canvas.width=source.width=w*k;canvas.height=source.height=h*k;source.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);stop();feed.hidden=true;canvas.hidden=false;filter.value=0;detected=[];draw()}
   async function load(src){let g=++generation;stop();evidence=[];source=null
@@ -113,8 +113,40 @@ function experiment(i){
    finally{if(ok())$('detect').disabled=false}}
   load('/coffee.png')
  }
+ // What is still missing, in plain words. Checked before sending so a correct experiment is never marked wrong by surprise.
+ function hint(){
+  if(i===1){
+   if(!detected.length)return L('Press “Run detector” first.','पहले “पहचान चलाएँ” दबाएँ।')
+   const top=Math.round(Math.max(...detected.map(d=>100*d.categories[0].score))),f=+$('filter').value
+   if(f<top)return L(`A box is still showing. Move the filter to ${top} or higher (now ${f}).`,`अभी एक बॉक्स दिख रहा है। फ़िल्टर ${top} या उससे ऊपर करें (अभी ${f})।`)
+  }
+  if(i===2){
+   if(!ran||evidence.length<3)return L('Press “Run trial” and wait until the robot stops.','“परीक्षण चलाएँ” दबाएँ और रोबोट रुकने तक रुकें।')
+   const g=evidence[2]
+   if(g<.45)return L(`The robot stopped only ${g.toFixed(2)} m from the box. Brake earlier: raise the brake trigger and run again.`,`रोबोट डिब्बे से सिर्फ़ ${g.toFixed(2)} मी पर रुका। पहले ब्रेक दें: ब्रेक दूरी बढ़ाकर फिर चलाएँ।`)
+   if(g>.85)return L(`The robot stopped ${g.toFixed(2)} m from the box — too early. Lower the brake trigger and run again.`,`रोबोट ${g.toFixed(2)} मी पर रुका — बहुत पहले। ब्रेक दूरी घटाकर फिर चलाएँ।`)
+  }
+  if(i===3){
+   if(val('spread')<70)return L('Move “Separate joints” to 70% or more.','“जोड़ अलग करें” को 70% या ज़्यादा करें।')
+   const names=[L('Shoulder','कंधा'),L('Elbow','कोहनी'),L('Wrist','कलाई')],miss=names.filter((_,k)=>!(visited>>k&1))
+   if(miss.length)return L('Also select: ','यह भी चुनें: ')+miss.join(', ')
+   if(last!==2)return L('Finish by selecting the Wrist.','अंत में कलाई चुनें।')
+  }
+  if(i===4){
+   const m=val('mass'),sp=val('rate'),best=Math.floor((180-18*goal)/20)
+   if(m!==goal)return L(`Set the load to ${goal} kg (now ${m} kg).`,`भार ${goal} किलो रखें (अभी ${m})।`)
+   if(18*m+20*sp>180)return L('Power is above 180 W. Lower the speed level.','पावर 180 W से ऊपर है। गति स्तर घटाएँ।')
+   if(sp<best)return L('You can go faster and still stay at or below 180 W. Raise the speed one level at a time.','आप और तेज़ जा सकते हैं और फिर भी 180 W के अंदर रहेंगे। एक-एक स्तर बढ़ाएँ।')
+  }
+  if(i===5){
+   if(!ran)return L('Press “Play log” first and watch both lines.','पहले “रिकॉर्ड चलाएँ” दबाएँ और दोनों रेखाएँ देखें।')
+   if(val('time')!==goal)return L('Move the cursor to the first second where vibration goes above 4 mm/s.','कर्सर को उस पहले सेकंड पर रखें जहाँ कंपन 4 mm/s से ऊपर जाता है।')
+  }
+  return ''
+ }
  $('submit').onclick=async()=>{
   const f=$('feedback'),btn=$('submit')
+  const h=hint();if(h){f.className='feedback bad';f.textContent=h;sfx.play('error');return}
   if(answers.some(a=>a<0)){f.className='feedback bad';f.textContent=L('Choose an explanation first.','पहले एक उत्तर चुनें।');sfx.play('error');return}
   const r=await submitWork(i,{v:evidence,ans:answers,reading:$('read').textContent},f,btn)
   if(!ok())return
