@@ -1,0 +1,8 @@
+node_modules/
+public/
+src/icons.json
+src/pack.json
+src/sfxdata.js
+.vercel/
+.DS_Store
+src/app.js

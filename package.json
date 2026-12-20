@@ -1,0 +1,22 @@
+{
+  "name": "drishti-lab",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DRISHTI — robotics practical lab for classrooms (Vision Lab, six experiments, CISF security examples)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs && npx --yes serve public"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/hind": "5.3.1",
+    "@mediapipe/tasks-vision": "1.5.0",
+    "@phosphor-icons/core": "2.1.1",
+    "esbuild": "0.28.2",
+    "qrcode": "1.5.4",
+    "three": "0.174.0"
+  }
+}
